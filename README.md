@@ -9,7 +9,7 @@
 
 ## 技術スタック
 - Python 3.10 以上（3.13 で動作確認）
-- UI：Streamlit
+- UI：Streamlit（ダークテーマ）＋ Plotly（ローソク足・出来高チャート）
 - データ処理・機械学習：pandas / NumPy / scikit-learn（必要に応じて LightGBM を追加予定）
 - 株価取得：yfinance（ROADMAP ステップ2で組み込み予定。現在は同梱のサンプルデータを表示）
 - テスト：pytest（Streamlit の `AppTest` で画面のスモークテスト）
@@ -29,10 +29,12 @@ pytest -q
 
 ## 構成
 ```
+.streamlit/config.toml     画面テーマ
 app.py                     Streamlit 画面
 stock_predictor/
   disclaimer.py            注意書き
   data.py                  株価データの読み込み・検証
+  charts.py                期間の絞り込み・集計・チャート作成
   sample_data/             オフライン用サンプルデータ（架空銘柄・合成データ）
 tests/                     pytest（fixtures/ にテスト用データ）
 ROADMAP.md                 開発計画
