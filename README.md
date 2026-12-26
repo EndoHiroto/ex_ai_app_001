@@ -34,6 +34,7 @@ stock_predictor/
   disclaimer.py            注意書き
   data.py                  株価データの読み込み・検証
   fetch.py                 yfinance での取得（失敗時はサンプルにフォールバック）
+  indicators/              テクニカル指標（① 移動平均・クロス検出 実装済み）
   sample_data/             オフライン用サンプルデータ（架空銘柄・合成データ）
 tests/                     pytest（fixtures/ にテスト用データ）
 ROADMAP.md                 開発計画
