@@ -11,7 +11,7 @@
 - Python 3.10 以上（3.13 で動作確認）
 - UI：Streamlit（ダークテーマ）＋ Plotly（ローソク足・出来高チャート）
 - データ処理・機械学習：pandas / NumPy / scikit-learn（必要に応じて LightGBM を追加予定）
-- 株価取得：yfinance（ROADMAP ステップ2で組み込み予定。現在は同梱のサンプルデータを表示）
+- 株価取得：yfinance（`stock_predictor/fetch.py`。取得できないときは同梱サンプルデータにフォールバック。画面への接続はステップ3で予定）
 - テスト：pytest（Streamlit の `AppTest` で画面のスモークテスト）
 
 ## 起動方法
@@ -35,6 +35,8 @@ stock_predictor/
   disclaimer.py            注意書き
   data.py                  株価データの読み込み・検証
   charts.py                期間の絞り込み・集計・チャート作成
+  fetch.py                 yfinance での取得（失敗時はサンプルにフォールバック）
+  indicators/              テクニカル指標（① 移動平均・クロス検出 実装済み）
   sample_data/             オフライン用サンプルデータ（架空銘柄・合成データ）
 tests/                     pytest（fixtures/ にテスト用データ）
 ROADMAP.md                 開発計画
