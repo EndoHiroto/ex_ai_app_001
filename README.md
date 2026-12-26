@@ -11,7 +11,7 @@
 - Python 3.10 以上（3.13 で動作確認）
 - UI：Streamlit（ダークテーマ）＋ Plotly（ローソク足・出来高チャート）
 - データ処理・機械学習：pandas / NumPy / scikit-learn（必要に応じて LightGBM を追加予定）
-- 株価取得：yfinance（`stock_predictor/fetch.py`。取得できないときは同梱サンプルデータにフォールバック。画面への接続はステップ3で予定）
+- 株価取得：yfinance（`stock_predictor/fetch.py`。取得結果は `st.cache_data` で1時間キャッシュ。取得できないときは同梱サンプルデータにフォールバック）
 - テスト：pytest（Streamlit の `AppTest` で画面のスモークテスト）
 
 ## 起動方法
@@ -20,6 +20,12 @@ pip install -r requirements.txt   # 環境によっては --break-system-package
 streamlit run app.py
 ```
 ブラウザで http://localhost:8501 を開きます。
+
+### 画面の使い方
+- サイドバーの「データ」で「サンプル（オフライン）」か「Yahoo Finance（実データ）」を選びます（既定はサンプル）。
+- Yahoo Finance を選ぶと「銘柄コード」欄が出ます。例：`7203`（4桁の数字は東証 `.T` を自動補完）、`AAPL`、`^N225`。
+- 実データは直近2年分を取得し、「表示期間」で絞り込みます（「全期間」＝取得した2年分）。
+- 通信できない・銘柄コードが不正などで取得できないときは、理由を表示してサンプルデータに切り替えます。
 
 ## テスト
 ```bash
