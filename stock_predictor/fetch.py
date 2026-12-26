@@ -3,7 +3,7 @@
 - ネットワークに依存する処理はこのモジュールに閉じ込め、``downloader`` 引数で差し替え可能にしている。
   テストではモックを渡すため、ネットワークなしで pytest が通る。
 - 取得結果は ``stock_predictor.data.validate_prices`` で OHLCV 形式に整える。
-- 画面側では ``st.cache_data`` で ``load_prices`` の結果をキャッシュする想定（app.py は別PRで改修中のため後続で接続）。
+- 画面側（app.py）では ``st.cache_data`` で ``load_prices`` の結果をキャッシュしている。
 """
 
 from __future__ import annotations

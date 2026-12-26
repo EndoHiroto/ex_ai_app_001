@@ -3,11 +3,20 @@
 起動: streamlit run app.py
 """
 
+import html
+
 import streamlit as st
 
 from stock_predictor.charts import PERIODS, price_volume_chart, slice_period, summarize
 from stock_predictor.data import load_sample_prices
 from stock_predictor.disclaimer import DISCLAIMER
+from stock_predictor.fetch import PriceResult, load_prices
+
+SOURCE_SAMPLE = "サンプル（オフライン）"
+SOURCE_YAHOO = "Yahoo Finance（実データ）"
+DEFAULT_TICKER = "7203"
+# 指標の計算に過去データが必要になるため、表示期間に関係なく2年分を取得して画面側で絞り込む
+FETCH_PERIOD = "2y"
 
 CSS = """
 <style>
@@ -31,25 +40,58 @@ def render_disclaimer() -> None:
     st.markdown(f'<div class="disclaimer">⚠️ {DISCLAIMER}</div>', unsafe_allow_html=True)
 
 
+@st.cache_data(ttl=3600, show_spinner="株価データを取得しています…")
+def cached_load_prices(ticker: str, period: str) -> PriceResult:
+    """yfinance からの取得結果を1時間キャッシュする（失敗時はサンプルにフォールバック済みの結果）。"""
+    return load_prices(ticker, period)
+
+
+def get_prices(source: str, ticker: str) -> PriceResult:
+    """サイドバーの選択に応じて株価データを用意する。"""
+    if source == SOURCE_YAHOO:
+        return cached_load_prices(ticker, FETCH_PERIOD)
+    return PriceResult(prices=load_sample_prices(), ticker="SAMPLE", source="sample")
+
+
 def main() -> None:
     st.set_page_config(page_title="株価予想アプリ", page_icon="📈", layout="wide")
     st.markdown(CSS, unsafe_allow_html=True)
 
+    with st.sidebar:
+        st.header("⚙️ 設定")
+        source = st.radio("データ", [SOURCE_SAMPLE, SOURCE_YAHOO], index=0, key="source")
+        ticker = DEFAULT_TICKER
+        if source == SOURCE_YAHOO:
+            ticker = st.text_input(
+                "銘柄コード",
+                value=DEFAULT_TICKER,
+                help="例：7203（4桁の数字は東証 .T を自動補完）、AAPL、^N225",
+            )
+            st.caption("取得結果は1時間キャッシュします。取得できないときはサンプルデータを表示します。")
+        period = st.radio("表示期間", list(PERIODS), index=2, horizontal=True, key="period")
+        st.divider()
+        st.caption("サンプルは架空銘柄の合成データです。実データは Yahoo Finance から取得します。")
+
+    result = get_prices(source, ticker)
+    if result.is_sample:
+        badge = "DEMO・サンプルデータ"
+    else:
+        badge = f"{result.ticker}・Yahoo Finance"
     st.markdown(
         '<div class="app-header"><h1>📈 株価予想アプリ</h1>'
-        '<span class="badge">DEMO・サンプルデータ</span></div>'
+        f'<span class="badge">{html.escape(badge)}</span></div>'
         '<p class="subtitle">テクニカル指標と機械学習で、トレンド・買い時・売り時を根拠付きで分析します（開発中）</p>',
         unsafe_allow_html=True,
     )
     render_disclaimer()
+    if result.message:
+        st.info(result.message)
 
-    with st.sidebar:
-        st.header("⚙️ 設定")
-        period = st.radio("表示期間", list(PERIODS), index=2, horizontal=True)
-        st.divider()
-        st.caption("現在は同梱のサンプル銘柄（架空・合成データ）を表示しています。実データ取得は次のステップで追加します。")
-
-    prices = slice_period(load_sample_prices(), period)
+    prices = slice_period(result.prices, period)
+    if len(prices) < 2:
+        st.warning("表示できるデータが2日分未満です。銘柄コードや期間を変えてお試しください。")
+        st.markdown(f'<div class="footer">{DISCLAIMER}</div>', unsafe_allow_html=True)
+        return
     s = summarize(prices)
 
     c1, c2, c3, c4, c5 = st.columns(5)
