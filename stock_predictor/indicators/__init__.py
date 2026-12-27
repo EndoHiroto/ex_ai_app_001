@@ -14,6 +14,17 @@ from .moving_average import (
     ema,
     sma,
 )
+from .rsi import (
+    OVERBOUGHT,
+    OVERSOLD,
+    ZONE_NEUTRAL,
+    ZONE_OVERBOUGHT,
+    ZONE_OVERSOLD,
+    add_rsi,
+    describe_rsi_status,
+    rsi,
+    rsi_zone,
+)
 
 __all__ = [
     "CROSS_DEAD",
@@ -25,4 +36,13 @@ __all__ = [
     "detect_crosses",
     "ema",
     "sma",
+    "OVERBOUGHT",
+    "OVERSOLD",
+    "ZONE_NEUTRAL",
+    "ZONE_OVERBOUGHT",
+    "ZONE_OVERSOLD",
+    "add_rsi",
+    "describe_rsi_status",
+    "rsi",
+    "rsi_zone",
 ]
