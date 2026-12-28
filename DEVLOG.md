@@ -65,3 +65,21 @@
 
 **次にやるとよいこと**
 - PR #2 マージ後、ステップ3：サイドバーに銘柄コード入力を追加し、`load_prices` を `st.cache_data(ttl=3600)` でキャッシュして表示。フォールバック時は `message` を `st.info` で表示。
+
+## 2026-12-29
+**やったこと**
+- ステップ6：③ MACD を `stock_predictor/indicators/macd.py` に実装。
+  - `macd`：MACD線（EMA12−EMA26）・シグナル線（MACD線のEMA9）・ヒストグラム。データ不足の日は NaN
+  - `add_macd`：OHLCV に MACD 列と `MACD_cross`（1=買い / -1=売り / 0=なし）を追加
+  - `describe_macd_status`：0ラインとの位置、シグナル線との上下、ヒストグラムの拡大・縮小（勢いの強弱）、直近クロスを根拠付きの日本語で返す
+- 未マージの PR #6（RSI）が `indicators/__init__.py` を変更しているため、衝突を避けて `__init__.py` には登録せず、
+  `from stock_predictor.indicators.macd import ...` で直接読み込む形にした。app.py も PR #5 との衝突を避けて未変更。
+
+**確認方法**
+- `pytest -q` → 69件成功（新規14件）。漸化式で手計算した値との一致、途中までのデータと全期間で値が一致すること（リークなし）、
+  上昇/下降トレンドでの符号、V字・逆V字での買い/売りシグナルの発生順、パラメータ検証、根拠文の内容を確認。ネットワーク不要。
+- `streamlit run app.py --server.headless true` で `/_stcore/health` が 200。
+
+**次にやるとよいこと**
+- PR #5・#6 マージ後に `indicators/__init__.py` へ MACD を登録する。
+- ステップ7：④ ボリンジャーバンド（±2σ、バンド幅）を `indicators/bollinger.py` に追加。
