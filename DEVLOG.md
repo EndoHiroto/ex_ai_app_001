@@ -65,3 +65,15 @@
 
 **次にやるとよいこと**
 - PR #2 マージ後、ステップ3：サイドバーに銘柄コード入力を追加し、`load_prices` を `st.cache_data(ttl=3600)` でキャッシュして表示。フォールバック時は `message` を `st.info` で表示。
+
+## 2026-12-30
+**やったこと**
+- 未マージのPRが3本（#5 ステップ3 銘柄コード選択、#6 ステップ5 RSI、#7 ステップ6 MACD）たまっているため、ルールに従い新しい機能の実装は見送った。
+
+**確認方法**
+- GitHub API で未マージPRを確認。3本とも mergeable=clean、レビューコメントなし。
+- 変更ファイルの重なり：#5 は `app.py`・`stock_predictor/fetch.py`・`README.md`、#6 は `stock_predictor/indicators/rsi.py`・`__init__.py`、#7 は `stock_predictor/indicators/macd.py`。コードの重なりはなく、共通するのは `DEVLOG.md`・`ROADMAP.md` の追記部分のみ。
+
+**次にやるとよいこと**
+- オーナーによる #5 → #6 → #7 の順のレビュー・マージ（ROADMAPの番号順。DEVLOG/ROADMAP の追記は後続PRで小さなコンフリクトになる可能性あり）。
+- マージ後：ステップ7（④ ボリンジャーバンド）、または RSI・MACD・移動平均を画面に表示する作業（ステップ9の先取り）。
